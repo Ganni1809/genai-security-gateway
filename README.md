@@ -2,7 +2,7 @@
 
 A defense-in-depth policy layer with prompt-injection indicators, sensitive-data redaction, typed allowlisted tool authorization and output inspection.
 
-> Portfolio reference implementation. Runs locally using synthetic data and deterministic components. It is not a claimed production deployment or benchmark.
+> Local reference implementation using synthetic data and deterministic components. Production deployment requires additional controls and validation.
 
 ## Architecture
 
@@ -59,7 +59,7 @@ Open http://127.0.0.1:8000/docs. Stop with `docker compose down`.
 
 - Rules detect selected instruction-override and secret-exfiltration phrases; Unicode normalization and case folding help with common variants.
 - Redacts email addresses and candidate payment-card numbers that pass Luhn validation. It does not promise comprehensive PII detection.
-- Tool authorization uses role-based allowlists and never executes tools. HTTP role values are demonstration inputs, not authenticated identity.
+- Tool authorization uses role-based allowlists and never executes tools. HTTP analyst requests require a valid analyst token in addition to the role claim.
 - Prompt checks are heuristic and can be bypassed. Deploy with least privilege, model/tool isolation, trusted instruction boundaries, human approval and additional security testing.
 - Extension: policy-as-code, structured LLM output checks, calibrated detection, audit sink and OWASP-aligned risk assessment.
 
@@ -73,3 +73,8 @@ Open http://127.0.0.1:8000/docs. Stop with `docker compose down`.
 - `Dockerfile`, `compose.yaml`: reproducible container entry point
 
 No API keys are required for the default mode. Do not commit real secrets, private documents or production telemetry.
+
+
+## Security and deployment
+
+See [SECURITY.md](SECURITY.md) before running outside localhost. Request size, schema validation and response headers are enforced by the application. Set `PORTFOLIO_API_TOKEN` for authenticated API access (send `Authorization: Bearer <token>`), and `PORTFOLIO_ANALYST_TOKEN` for privileged actions (send via `X-Portfolio-Analyst-Token`). Use distinct random values of at least 32 characters. Do not expose the local demo to untrusted networks. Docker Compose uses reduced privileges and resource limits.
